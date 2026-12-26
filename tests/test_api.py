@@ -1,6 +1,7 @@
 import pytest
 
 from app import create_app
+from udshield.providers import MockProvider
 
 
 @pytest.fixture
@@ -45,6 +46,33 @@ def test_unlisted_address_is_stable(client):
     a = post(client, address="99 Other Road", consent=True).get_json()
     b = post(client, address="99 other road ", consent=True).get_json()
     assert a["friction"] == b["friction"]
+
+
+@pytest.mark.parametrize("address", [
+    "3  demo street, example city",
+    "3 demo street,\nexample city",
+    "3 demo street,\r\n\texample city\n",
+    "3\u00a0demo street, example city",  # non-breaking space, common in web pages
+])
+def test_whitespace_inside_address_does_not_change_the_result(client, address):
+    expected = post(client, address="3 demo street, example city", consent=True).get_json()
+    body = post(client, address=address, consent=True).get_json()
+    assert body["address"] == "3 demo street, example city"
+    assert body["friction"] == "high"
+    assert body["flags"] == expected["flags"]
+
+
+def test_provider_receives_the_normalised_address():
+    class RecordingProvider(MockProvider):
+        seen = []
+
+        def fetch(self, address):
+            self.seen.append(address)
+            return super().fetch(address)
+
+    provider = RecordingProvider()
+    post(create_app(provider).test_client(), address=" 99  Other\nRoad ", consent=True)
+    assert provider.seen == ["99 Other Road"]
 
 
 def test_get_check_roundtrip_and_404(client):

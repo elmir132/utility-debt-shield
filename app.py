@@ -23,7 +23,10 @@ def create_app(provider=None):
         if body.get("consent") is not True:
             # Utility account data may only be read with the account holder's consent.
             return jsonify(error="account-holder consent is required (consent: true)"), 403
-        result = evaluate(address.strip(), provider.fetch(address), provider.name)
+        # Pasted addresses carry line breaks, tabs and double spaces; without this the
+        # same address would be looked up as a different one.
+        address = " ".join(address.split())
+        result = evaluate(address, provider.fetch(address), provider.name)
         check_id = uuid.uuid4().hex[:12]
         checks[check_id] = result.to_dict()
         return jsonify(id=check_id, **checks[check_id]), 201

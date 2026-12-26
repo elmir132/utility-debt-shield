@@ -58,7 +58,7 @@ curl -X POST localhost:5000/v1/checks \
   -d '{"address": "3 demo street, example city", "consent": true}'
 ```
 
-Demo addresses `1` to `4 demo street, example city` map to fixed scenarios (clean, small balance, arrears plus meter hold plus deposit, no balance data). Any other address gets a stable pseudo-random scenario.
+Demo addresses `1` to `4 demo street, example city` map to fixed scenarios (clean, small balance, arrears plus meter hold plus deposit, no balance data). Any other address gets a stable pseudo-random scenario. Line breaks, tabs and repeated spaces in an address are collapsed to one space before the lookup, so a pasted address gives the same result as a typed one.
 
 Without `consent: true` the API returns 403; without `address` it returns 400. `GET /v1/checks/<id>` returns a stored result. A request body that is not a JSON object returns 400. The full contract is in [`openapi.yaml`](openapi.yaml); a test keeps it in sync with the routes and flag codes.
 
@@ -69,7 +69,7 @@ app.py                 Flask routes
 udshield/models.py     records, flags, result
 udshield/engine.py     rules
 udshield/providers.py  provider interface and the mock source
-tests/                 44 tests: rules, boundaries, API, OpenAPI sync
+tests/                 49 tests: rules, boundaries, API, OpenAPI sync
 openapi.yaml           API contract
 .github/workflows/     CI (pytest on Python 3.11 and 3.12)
 ```

@@ -59,7 +59,7 @@ components:
       type: object
       properties:
         id: {type: string}
-        address: {type: string}
+        address: {type: string, description: "The address checked, with runs of whitespace collapsed to one space."}
         data_source: {type: string, example: mock}
         friction: {type: string, enum: [none, low, medium, high, unknown]}
         flags:
